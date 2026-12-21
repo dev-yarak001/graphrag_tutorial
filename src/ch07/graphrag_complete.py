@@ -1,18 +1,16 @@
 import os
-from dotenv import load_dotenv
-from neo4j import GraphDatabase
-from neo4j_graphrag.embeddings import OpenAIEmbeddings
-from neo4j_graphrag.llm import OpenAILLM
-from neo4j_graphrag.retrievers import VectorCypherRetriever
-from neo4j_graphrag.generation import GraphRAG
 
+from dotenv import load_dotenv
+from langchain_core.output_parsers import StrOutputParser
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.runnables import RunnableLambda
 from langchain_neo4j import Neo4jGraph
 from langchain_openai import ChatOpenAI
-from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.output_parsers import StrOutputParser
-from langchain_core.runnables import RunnableLambda
-
-
+from neo4j import GraphDatabase
+from neo4j_graphrag.embeddings import OpenAIEmbeddings
+from neo4j_graphrag.generation import GraphRAG
+from neo4j_graphrag.llm import OpenAILLM
+from neo4j_graphrag.retrievers import VectorCypherRetriever
 
 load_dotenv()
 
@@ -94,7 +92,7 @@ def _retrieve_traditional_context(question: str) -> dict:
         RETURN node.text AS text, relevance_score
         ORDER BY relevance_score DESC
         """,
-        params={"k": 5, "embedding": query_embedding},
+        params={"k": 3, "embedding": query_embedding},
     )
     if not results:
         context = "관련 문서가 없습니다."
@@ -125,7 +123,7 @@ def ask_with_graphrag(question: str):
     
     response = rag.search(
         query_text=question, 
-        retriever_config={"top_k": 5}
+        retriever_config={"top_k": 3}
     )
 
     print(f"GraphRAG 답변: {response.answer}")
@@ -149,7 +147,8 @@ if __name__ == "__main__":
         # "장영실이 발명한 과학 기구들을 알려주세요.",
         # "세종대왕이 설립한 기관에서 누가 활동했나요?",
         # "세종대왕과 장영실의 관계는 무엇인가요?",
-        "측우기를 만든 사람이 살던 시대의 왕이 만든 기간에서 만든 것에 참여한 인물"
+        "측우기를 만든 사람이 살던 시대의 왕이 만든 기관에 참여했던 사람들이 만든 것",
+        # "팽년이 근무한 기관에서 만든 것을 창제한 왕은 조선의 몇대 왕이야?"
     ]
 
     for question in questions:
